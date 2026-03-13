@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CMS Dashboard</title>
+  </head>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f4f4f4;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      height: 60px;
+      background: #ffffff;
+      border-bottom: 1px solid #ddd;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      z-index: 999;
+    }
+
+    .logo {
+      font-weight: bold;
+      font-size: 18px;
+    }
+
+    .user-menu {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .user-info {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .user-name {
+      font-weight: 600;
+      color: #333;
+      font-size: 14px;
+      margin: 0;
+    }
+
+    .user-email {
+      color: #999;
+      font-size: 12px;
+      margin: 0;
+    }
+
+    .user-btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      position: relative;
+      transition: transform 0.3s ease;
+      flex-shrink: 0;
+    }
+
+    .user-btn:hover {
+      transform: scale(1.05);
+    }
+
+    .dropdown {
+      position: absolute;
+      right: -10px;
+      top: 55px;
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      display: none;
+      flex-direction: column;
+      min-width: 200px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      z-index: 1000;
+    }
+
+    .dropdown.active {
+      display: flex;
+    }
+
+    .dropdown a {
+      padding: 12px 16px;
+      text-decoration: none;
+      color: #333;
+      border-bottom: 1px solid #eee;
+      transition: background 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .dropdown a:first-child {
+      border-top-left-radius: 8px;
+      border-top-right-radius: 8px;
+    }
+
+    .dropdown a:last-child {
+      border-bottom: none;
+      border-bottom-left-radius: 8px;
+      border-bottom-right-radius: 8px;
+    }
+
+    .dropdown a:hover {
+      background: #f5f5f5;
+    }
+
+    .dropdown a.logout-link {
+      color: #d32f2f;
+      font-weight: 600;
+    }
+
+    .dropdown a.logout-link:hover {
+      background: #ffebee;
+    }
+
+    .layout {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .sidebar {
+      width: 220px;
+      background: #ffffff;
+      border-right: 1px solid #ddd;
+      padding: 15px;
+      flex-shrink: 0;
+      overflow-y: auto;
+    }
+
+    .search-box {
+      display: flex;
+      margin-bottom: 20px;
+      gap: 5px;
+    }
+
+    .search-box input {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    .search-box button {
+      padding: 8px 12px;
+      border: 1px solid #ccc;
+      background: #eee;
+      cursor: pointer;
+      border-radius: 4px;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .search-box button:hover {
+      background: #ddd;
+    }
+
+    .menu a {
+      display: block;
+      padding: 10px;
+      color: #333;
+      text-decoration: none;
+      border-radius: 4px;
+      transition: all 0.3s ease;
+    }
+
+    .menu a:hover {
+      background: #f2f2f2;
+    }
+
+    .menu a.active {
+      background: #e8f0fe;
+      color: #2c7be5;
+      font-weight: 600;
+      border-left: 3px solid #2c7be5;
+      padding-left: 7px;
+    }
+
+    .content {
+      flex: 1;
+      padding: 30px;
+      overflow-y: auto;
+      min-width: 0;
+    }
+
+    .content h1 {
+      margin-bottom: 25px;
+      color: #333;
+      font-size: 28px;
+    }
+
+    .card {
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      overflow: hidden;
+      max-width: 800px;
+    }
+
+    .card-header {
+      padding: 15px 25px;
+      border-bottom: 1px solid #ddd;
+      font-weight: 600;
+      background: #fafafa;
+      color: #333;
+      font-size: 14px;
+    }
+
+    .profile-form {
+      padding: 25px;
+    }
+
+    .edit-profile-form {
+      padding: 25px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+      color: #333;
+      font-size: 14px;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 14px;
+      font-family: Arial, sans-serif;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #2c7be5;
+      box-shadow: 0 0 6px rgba(44, 123, 229, 0.2);
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    .email {
+      padding: 10px;
+      background: #f9f9f9;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      color: #666;
+      font-size: 14px;
+      margin: 0;
+    }
+
+    .form-actions {
+      margin-top: 25px;
+      padding-top: 15px;
+      border-top: 1px solid #eee;
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      background: #2c7be5;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      cursor: pointer;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 600;
+      transition: background 0.3s ease;
+    }
+
+    .btn-secondary {
+      background: #e0e0e0;
+      border: none;
+      padding: 10px 20px;
+      cursor: pointer;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #333;
+      transition: background 0.3s ease;
+    }
+
+    .btn-primary:hover {
+      background: #1a68d1;
+    }
+
+    .btn-secondary:hover {
+      background: #d5d5d5;
+    }
+
+    .btn-primary:active,
+    .btn-secondary:active {
+      transform: scale(0.98);
+    }
+
+    /* Content Sections */
+    .content-section {
+      display: none;
+    }
+
+    .content-section.active {
+      display: block;
+    }
+
+    /* Table Styles */
+    .card-body {
+      padding: 25px;
+      overflow-x: auto;
+    }
+
+    .content-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .content-table thead {
+      background-color: #f5f5f5;
+      border-bottom: 2px solid #ddd;
+    }
+
+    .content-table th {
+      padding: 12px 15px;
+      text-align: left;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .content-table td {
+      padding: 12px 15px;
+      border-bottom: 1px solid #ddd;
+      color: #666;
+    }
+
+    .content-table tbody tr {
+      transition: background-color 0.2s ease;
+    }
+
+    .content-table tbody tr:hover {
+      background-color: #f9f9f9;
+    }
+
+    .content-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+  </style>
+  <body>
+    <!-- Top Navbar -->
+    <header class="topbar">
+      <div class="logo">CMS</div>
+      <div class="user-menu">
+        <div class="user-info">
+          <div class="user-name">Nguyễn Văn A</div>
+          <div class="user-email">a@example.com</div>
+        </div>
+        <button class="user-btn" onclick="toggleDropdown()">👤</button>
+        <div class="dropdown" id="userDropdown">
+          <a href="/profile">📋 User Profile</a>
+          <a href="/logout" class="logout-link">🚪 Logout</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="layout">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="Search..." />
+          <button>🔍</button>
+        </div>
+
+        <nav class="menu">
+          <a href="#" class="menu-item active" data-section="view-contents">
+            📄 View contents
+          </a>
+          <a href="#" class="menu-item" data-section="form-content">
+            ✏️ Form content
+          </a>
+          <a href="#" class="menu-item" data-section="edit-profile">
+            👤 Edit Profile
+          </a>
+        </nav>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="content">
+        <!-- View Contents Section -->
+        <section id="view-contents" class="content-section active">
+          <h1>View Content</h1>
+          <div class="card">
+            <div class="card-header">View Content List</div>
+            <div class="card-body">
+              <table class="content-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Title</th>
+                    <th>Brief</th>
+                    <th>Created Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>1</td>
+                    <td>Lorem ipsum dolor sit amet</td>
+                    <td>Excepteur sint occaecat cupidatat non proident</td>
+                    <td>31/08/2016 12:03</td>
+                  </tr>
+                  <tr>
+                    <td>2</td>
+                    <td>Vestibulum tincidunt est vitae</td>
+                    <td>Aliquam ornare lacus adipiscing</td>
+                    <td>31/08/2016 13:13</td>
+                  </tr>
+                  <tr>
+                    <td>3</td>
+                    <td>Aliquam ornare lacus adipiscing</td>
+                    <td>Lorem ipsum dolor sit amet</td>
+                    <td>01/09/2016 15:09</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Form Content Section -->
+        <section id="form-content" class="content-section">
+          <h1>Add Content</h1>
+          <div class="card">
+            <div class="card-header">Content Form Elements</div>
+            <form class="profile-form">
+              <div class="form-group">
+                <label for="title">Title</label>
+                <input
+                  type="text"
+                  id="title"
+                  name="title"
+                  placeholder="Enter content title"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="brief">Brief</label>
+                <textarea
+                  id="brief"
+                  name="brief"
+                  placeholder="Enter brief description"
+                  rows="4"
+                  required
+                ></textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="content">Content</label>
+                <textarea
+                  id="content"
+                  name="content"
+                  placeholder="Enter full content"
+                  rows="6"
+                  required
+                ></textarea>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn-primary">Submit Button</button>
+                <button type="reset" class="btn-secondary">Reset Button</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- Edit Profile Section -->
+        <section id="edit-profile" class="content-section">
+          <h1>Edit Profile</h1>
+          <div class="card">
+            <div class="card-header">Profile Form Elements</div>
+            <form class="edit-profile-form">
+              <div class="form-group">
+                <label for="firstName">First Name</label>
+                <input
+                  type="text"
+                  id="firstName"
+                  name="firstName"
+                  placeholder="Enter the first name"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="lastName">Last Name</label>
+                <input
+                  type="text"
+                  id="lastName"
+                  name="lastName"
+                  placeholder="Enter the last name"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="profileEmail">Email</label>
+                <p class="email">your_email@example.com</p>
+              </div>
+
+              <div class="form-group">
+                <label for="phone">Phone</label>
+                <input
+                  type="text"
+                  id="phone"
+                  name="phone"
+                  placeholder="Enter your phone number"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="description">Description</label>
+                <textarea
+                  id="description"
+                  name="description"
+                  rows="4"
+                  placeholder="Enter your description"
+                ></textarea>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn-primary">Submit Button</button>
+                <button type="reset" class="btn-secondary">Reset Button</button>
+              </div>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      // Toggle user dropdown menu
+      function toggleDropdown() {
+        const dropdown = document.getElementById("userDropdown");
+        dropdown.classList.toggle("active");
+      }
+
+      // Close dropdown when clicking outside
+      document.addEventListener("click", function (event) {
+        const dropdown = document.getElementById("userDropdown");
+        const userMenu = event.target.closest(".user-menu");
+        if (!userMenu && dropdown) {
+          dropdown.classList.remove("active");
+        }
+      });
+
+      // SPA Navigation
+      document.querySelectorAll(".menu-item").forEach((item) => {
+        item.addEventListener("click", function (e) {
+          e.preventDefault();
+
+          // Get section ID from data attribute
+          const sectionId = this.getAttribute("data-section");
+
+          // Remove active class from all items and sections
+          document.querySelectorAll(".menu-item").forEach((m) => {
+            m.classList.remove("active");
+          });
+          document.querySelectorAll(".content-section").forEach((section) => {
+            section.classList.remove("active");
+          });
+
+          // Add active class to clicked item and corresponding section
+          this.classList.add("active");
+          document.getElementById(sectionId).classList.add("active");
+        });
+      });
+
+      // Form submission handler for Add Content
+      document
+        .querySelector(".profile-form")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+
+          const formData = {
+            title: document.getElementById("title").value,
+            brief: document.getElementById("brief").value,
+            content: document.getElementById("content").value,
+          };
+
+          console.log("Form submitted:", formData);
+          alert("Content submitted successfully!\n\nTitle: " + formData.title);
+          this.reset();
+        });
+
+      // Form submission handler for Edit Profile
+      document
+        .querySelector(".edit-profile-form")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+
+          const formData = {
+            firstName: document.getElementById("firstName").value,
+            lastName: document.getElementById("lastName").value,
+            phone: document.getElementById("phone").value,
+            description: document.getElementById("description").value,
+          };
+
+          console.log("Profile updated:", formData);
+          alert(
+            "Profile updated successfully!\n\nName: " +
+              formData.firstName +
+              " " +
+              formData.lastName,
+          );
+          this.reset();
+        });
+
+      // Search functionality
+      document
+        .getElementById("searchInput")
+        .addEventListener("input", function (e) {
+          const searchTerm = e.target.value.toLowerCase();
+          const rows = document.querySelectorAll(".content-table tbody tr");
+
+          rows.forEach((row) => {
+            const text = row.textContent.toLowerCase();
+            if (text.includes(searchTerm)) {
+              row.style.display = "";
+            } else {
+              row.style.display = "none";
+            }
+          });
+        });
+    </script>
+  </body>
+</html>
